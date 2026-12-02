@@ -93,6 +93,7 @@ const PLATFORMS = [
           <option v-for="o in ANIM_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
       </div>
+      <ToggleSwitch v-model="settings.smooth" label="Smooth scroll" />
       <div class="set">
         <label for="fade">Fade out<span class="val">{{ off(settings.fade, ' s', 'never') }}</span></label>
         <input id="fade" v-model.number="settings.fade" type="range" min="0" max="120" step="5">

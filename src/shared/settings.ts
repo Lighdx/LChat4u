@@ -27,6 +27,7 @@ export interface Look {
   bttv: boolean;
   ffz: boolean;
   anim: Anim;
+  smooth: boolean;
   align: Align;
   fade: number;
   size: number;
@@ -47,6 +48,7 @@ const DEFAULT_LOOK: Look = {
   bots: true,
   hidecmd: false,
   caps: false,
+  smooth: true,
   shadow: 2,
   badges: true,
   fixcolors: false,

@@ -61,7 +61,7 @@ export function applyStyle() {
 }
 
 const LIVE_KEYS = [
-  'iconTwitch', 'iconKick', 'iconYoutube', 'bots', 'hidecmd', 'caps', 'shadow', 'badges', 'fixcolors',
+  'iconTwitch', 'iconKick', 'iconYoutube', 'bots', 'hidecmd', 'caps', 'shadow', 'badges', 'fixcolors', 'smooth',
   'anim', 'align', 'fade', 'size', 'stroke', 'topfade', 'font', 'weight'
 ] as const satisfies readonly (keyof Look)[];
 

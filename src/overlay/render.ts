@@ -33,8 +33,26 @@ function flush() {
   scheduled = false;
   const frag = document.createDocumentFragment();
   for (const m of queue.splice(0)) frag.append(buildRow(m));
+  const before = chat.offsetHeight;
   chat.append(frag);
+  smoothPush(chat.offsetHeight - before);
   prune();
+}
+
+let push: Animation | null = null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function smoothPush(added: number) {
+  if (!opt.smooth || added <= 0 || reducedMotion.matches) return;
+  let from = added;
+  if (push?.playState === 'running') {
+    from += new DOMMatrixReadOnly(getComputedStyle(chat).transform).m42;
+    push.cancel();
+  }
+  push = chat.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0)' }], {
+    duration: 180,
+    easing: 'cubic-bezier(.2, .7, .3, 1)'
+  });
 }
 
 function prune() {

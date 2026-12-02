@@ -62,7 +62,7 @@ The generator writes these; you rarely need them by hand.
 | `kickroom`, `kickuid` | Kick chatroom / user ID (filled in by the generator) |
 | `ytkey` | YouTube Data API key |
 | `platform` | icons to show: omitted = all, `0` = none, or a list like `twitch,kick` |
-| `badges`, `bots`, `hidecmd`, `caps`, `fixcolors` | `1` / `0` |
+| `badges`, `bots`, `hidecmd`, `caps`, `fixcolors`, `smooth` | `1` / `0` (`smooth`: older messages glide up, on by default) |
 | `shadow` | intensity `0`-`5` (default `2`, `0` = off) |
 | `7tv`, `bttv`, `ffz` | emote providers, `1` / `0` |
 | `anim` | `slide-left`, `slide-right`, `slide-up`, `slide-down`, `fade`, `pop`, `none` |
