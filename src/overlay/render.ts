@@ -59,14 +59,32 @@ function smoothPush(added: number): number {
 
 function prune(shifted = 0) {
   while (chat.childElementCount > opt.max) chat.firstElementChild!.remove();
-  const limit = window.innerHeight + shifted;
+  const limit = window.innerHeight * 1.25 + shifted;
   while (chat.childElementCount > 1 && chat.offsetHeight - (chat.firstElementChild as HTMLElement).offsetHeight > limit) {
     chat.firstElementChild!.remove();
   }
 }
 
 export function removeWhere(test: (d: DOMStringMap) => boolean) {
-  for (const row of [...chat.children] as HTMLElement[]) if (test(row.dataset)) row.remove();
+  for (const row of [...chat.children] as HTMLElement[]) {
+    if (!row.dataset.removing && test(row.dataset)) collapse(row);
+  }
+}
+
+function collapse(row: HTMLElement) {
+  if (!opt.smooth || reducedMotion.matches) return row.remove();
+  row.dataset.removing = '1';
+  const cs = getComputedStyle(row);
+  const content = row.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  row.style.overflow = 'hidden';
+  const anim = row.animate(
+    [
+      { height: `${content}px`, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 },
+      { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
+    ],
+    { duration: 200, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'forwards' }
+  );
+  anim.onfinish = () => row.remove();
 }
 
 function img(src: string, cls: string, alt = '') {
