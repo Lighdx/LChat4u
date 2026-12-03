@@ -35,29 +35,31 @@ function flush() {
   for (const m of queue.splice(0)) frag.append(buildRow(m));
   const before = chat.offsetHeight;
   chat.append(frag);
-  smoothPush(chat.offsetHeight - before);
-  prune();
+  prune(smoothPush(chat.offsetHeight - before));
 }
 
 let push: Animation | null = null;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-function smoothPush(added: number) {
-  if (!opt.smooth || added <= 0 || reducedMotion.matches) return;
+function smoothPush(added: number): number {
+  if (!opt.smooth || added <= 0 || reducedMotion.matches) return 0;
   let from = added;
   if (push?.playState === 'running') {
     from += new DOMMatrixReadOnly(getComputedStyle(chat).transform).m42;
     push.cancel();
   }
+  from = Math.min(from, window.innerHeight * 0.25);
   push = chat.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(0)' }], {
     duration: 180,
     easing: 'cubic-bezier(.2, .7, .3, 1)'
   });
+  push.onfinish = () => prune(0);
+  return from;
 }
 
-function prune() {
+function prune(shifted = 0) {
   while (chat.childElementCount > opt.max) chat.firstElementChild!.remove();
-  const limit = window.innerHeight;
+  const limit = window.innerHeight + shifted;
   while (chat.childElementCount > 1 && chat.offsetHeight - (chat.firstElementChild as HTMLElement).offsetHeight > limit) {
     chat.firstElementChild!.remove();
   }
