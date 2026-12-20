@@ -13,9 +13,16 @@ let loadedFont = '';
 const filterStyle = document.createElement('style');
 document.head.append(filterStyle);
 
+const SYSTEM_FONTS = new Set(['segoe ui']);
+
 function loadFont(name: string) {
   if (name === loadedFont) return;
   loadedFont = name;
+  if (SYSTEM_FONTS.has(name.toLowerCase())) {
+    fontLink.onerror = null;
+    fontLink.removeAttribute('href');
+    return;
+  }
   const family = encodeURIComponent(name).replace(/%20/g, '+');
   fontLink.onerror = () => {
     fontLink.onerror = null;
@@ -26,7 +33,11 @@ function loadFont(name: string) {
 
 export function applyStyle() {
   root.style.setProperty('--size', opt.size + 'px');
-  root.style.setProperty('--font', `'${opt.font.replace(/'/g, '')}', 'Inter', system-ui, sans-serif`);
+  const font = opt.font.replace(/'/g, '');
+  root.style.setProperty(
+    '--font',
+    SYSTEM_FONTS.has(font.toLowerCase()) ? `'${font}', system-ui, sans-serif` : `'${font}', 'Segoe UI', system-ui, sans-serif`
+  );
   root.style.setProperty('--align', opt.align);
   root.style.setProperty('--weight', String(Math.min(Math.max(opt.weight, 100), 900)));
   loadFont(opt.font);
@@ -57,7 +68,7 @@ export function applyStyle() {
   const filters: string[] = [];
   if (opt.stroke > 0) filters.push(`drop-shadow(0 0 ${Math.min(opt.stroke, 2)}px #000)`);
   if (sh > 0) filters.push(`drop-shadow(${sh}px ${sh}px ${sh * 1.5}px rgba(0,0,0,.6))`);
-  filterStyle.textContent = filters.length ? `.emote>img,.plat,.badge{filter:${filters.join(' ')}}` : '';
+  filterStyle.textContent = filters.length ? `.emote>img,.cheer>img,.plat,.badge{filter:${filters.join(' ')}}` : '';
 }
 
 const LIVE_KEYS = [

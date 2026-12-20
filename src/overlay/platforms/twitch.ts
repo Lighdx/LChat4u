@@ -66,6 +66,71 @@ function nativeEmoteParts(text: string, tag: string | undefined): Part[] {
   return parts;
 }
 
+const CHEER_PREFIXES = new Set([
+  'cheer', 'doodlecheer', 'cheerwhal', 'corgo', 'scoops', 'uni', 'showlove', 'party', 'seemsgood',
+  'pride', 'pridecheer', 'kappa', 'frankerz', 'heyguys', 'dansgame', 'trihard', 'kreygasm', '4head',
+  'swiftrage', 'notlikethis', 'failfish', 'vohiyo', 'pjsalt', 'mrdestructoid', 'bday', 'ripcheer',
+  'shamrock', 'bitboss', 'streamlabs', 'muxy', 'holidaycheer', 'anon', 'charity'
+]);
+const CHEER_100K = new Set(['cheer', 'doodlecheer', 'anon']);
+const CHEER_TIERS: readonly [number, string][] = [
+  [100000, '#f3a71a'],
+  [10000, '#f43021'],
+  [5000, '#0099fe'],
+  [1000, '#1db2a5'],
+  [100, '#9c3ee8'],
+  [1, '#979797']
+];
+const CHEER_RE = /^([a-z0-9]*[a-z])([1-9]\d*)$/i;
+
+function matchCheer(word: string): Part | null {
+  const m = CHEER_RE.exec(word);
+  if (!m) return null;
+  const prefix = m[1].toLowerCase();
+  if (!CHEER_PREFIXES.has(prefix)) return null;
+  const amount = Number(m[2]);
+  if (!Number.isSafeInteger(amount) || amount < 1) return null;
+  const maxTier = CHEER_100K.has(prefix) ? 100000 : 10000;
+  const [tier, color] = CHEER_TIERS.find(([min]) => min <= maxTier && amount >= min) ?? CHEER_TIERS[CHEER_TIERS.length - 1];
+  return {
+    t: 'cheer',
+    raw: word,
+    amount,
+    color,
+    url: `https://d3aqoihi2n8ty8.cloudfront.net/actions/${prefix}/dark/animated/${tier}/2.gif`
+  };
+}
+
+export function parseTwitchCheers(parts: Part[]): Part[] {
+  const out: Part[] = [];
+  for (const p of parts) {
+    if (p.t !== 'text') {
+      out.push(p);
+      continue;
+    }
+    let buf = '';
+    for (const word of p.v.split(/(\s+)/)) {
+      if (!word) continue;
+      if (/^\s+$/.test(word)) {
+        buf += word;
+        continue;
+      }
+      const cheer = matchCheer(word);
+      if (!cheer) {
+        buf += word;
+        continue;
+      }
+      if (buf) {
+        out.push({ t: 'text', v: buf });
+        buf = '';
+      }
+      out.push(cheer);
+    }
+    if (buf) out.push({ t: 'text', v: buf });
+  }
+  return out;
+}
+
 let roomLoaded = '';
 function onRoom(roomId: string) {
   if (roomLoaded === roomId) return;
@@ -131,6 +196,8 @@ export function startTwitch() {
           text = text.slice(8).replace(/\u0001$/, '');
         }
         const login = m.prefix.split('!')[0];
+        const rawParts = nativeEmoteParts(text, m.tags.emotes);
+        const parts = Number(m.tags.bits) > 0 ? parseTwitchCheers(rawParts) : rawParts;
         addMessage({
           platform: 'twitch',
           id: m.tags.id,
@@ -141,7 +208,7 @@ export function startTwitch() {
           badges: twitchBadgeList(m.tags.badges),
           action,
           raw: text,
-          parts: nativeEmoteParts(text, m.tags.emotes)
+          parts
         });
         break;
       }

@@ -61,7 +61,7 @@ const DEFAULT_LOOK: Look = {
   size: 22,
   stroke: 0,
   topfade: 0,
-  font: 'Inter',
+  font: 'Segoe UI',
   weight: 400
 };
 

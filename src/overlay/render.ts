@@ -3,7 +3,7 @@ import { el } from '../shared/util';
 import { BADGE_ICON } from './badges';
 import { findEmote } from './emotes/store';
 import { opt } from './options';
-import type { ChatMessage, Emote, Part, Platform } from './types';
+import type { ChatMessage, Cheer, Emote, Part, Platform } from './types';
 
 const chat = document.getElementById('chat')!;
 
@@ -107,6 +107,19 @@ function emoteNode(host: HTMLElement, e: Emote, stackOn: HTMLElement | null): HT
   return wrap;
 }
 
+function cheerNode(host: HTMLElement, c: Cheer) {
+  const wrap = el('span', 'cheer');
+  const i = el('img');
+  i.src = c.url;
+  i.alt = c.raw;
+  i.decoding = 'async';
+  i.onerror = () => wrap.replaceWith(c.raw);
+  const bits = el('span', 'bits', String(c.amount));
+  bits.style.color = c.color;
+  wrap.append(i, bits);
+  host.append(wrap);
+}
+
 function appendParts(host: HTMLElement, parts: Part[], platform: Platform) {
   let last: HTMLElement | null = null;
   let buf = '';
@@ -118,6 +131,12 @@ function appendParts(host: HTMLElement, parts: Part[], platform: Platform) {
     if (p.t === 'emote') {
       flushText();
       last = emoteNode(host, p, null);
+      continue;
+    }
+    if (p.t === 'cheer') {
+      flushText();
+      last = null;
+      cheerNode(host, p);
       continue;
     }
     for (const word of p.v.split(/(\s+)/)) {

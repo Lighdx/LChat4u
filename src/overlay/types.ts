@@ -9,7 +9,14 @@ export interface Emote {
   zw: boolean;
 }
 
-export type Part = { t: 'text'; v: string } | ({ t: 'emote' } & Emote);
+export interface Cheer {
+  raw: string;
+  amount: number;
+  url: string;
+  color: string;
+}
+
+export type Part = { t: 'text'; v: string } | ({ t: 'emote' } & Emote) | ({ t: 'cheer' } & Cheer);
 
 export interface Badge {
   url?: string;

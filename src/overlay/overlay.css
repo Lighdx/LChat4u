@@ -1,6 +1,6 @@
 :root {
   --size: 22px;
-  --font: 'Inter', system-ui, sans-serif;
+  --font: 'Segoe UI', system-ui, sans-serif;
   --align: left;
 }
 
@@ -92,6 +92,22 @@ body {
   width: auto;
   justify-self: center;
   align-self: center;
+}
+
+.cheer {
+  display: inline;
+  white-space: nowrap;
+}
+
+.cheer>img {
+  height: 1.5em;
+  width: auto;
+  vertical-align: middle;
+  margin: -.3em .08em -.22em .04em;
+}
+
+.cheer .bits {
+  font-weight: 800;
 }
 
 .anim-slide-left {

@@ -22,7 +22,7 @@ const ALIGN_OPTIONS: { value: Align; label: string }[] = [
   { value: 'right', label: 'Right' }
 ];
 
-const FONTS = ['Inter', 'Roboto', 'Poppins', 'Montserrat', 'Nunito', 'Rubik', 'Open Sans', 'Lato', 'Oswald', 'Bebas Neue', 'Baloo 2', 'Fredoka', 'Comfortaa', 'Bangers', 'Press Start 2P', 'Lexend'];
+const FONTS = ['Segoe UI', 'Inter', 'Roboto', 'Poppins', 'Montserrat', 'Nunito', 'Rubik', 'Open Sans', 'Lato', 'Oswald', 'Bebas Neue', 'Baloo 2', 'Fredoka', 'Comfortaa', 'Bangers', 'Press Start 2P', 'Lexend'];
 const CUSTOM = '__custom';
 
 const customFont = ref(!FONTS.includes(settings.font));

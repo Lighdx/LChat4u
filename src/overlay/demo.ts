@@ -2,8 +2,9 @@ import { pick } from '../shared/util';
 import { kickDemoBadge, twitchBadges } from './badges';
 import { kickColor, twitchColor, YT_COLORS } from './colors';
 import { allMaps } from './emotes/store';
+import { parseTwitchCheers } from './platforms/twitch';
 import { addMessage, isBot } from './render';
-import type { Badge, Platform } from './types';
+import type { Badge, Part, Platform } from './types';
 
 // Sample messages for the generator preview (?demo=1). Never part of the OBS URL.
 
@@ -19,6 +20,7 @@ const LINES = [
   'what a play', 'GG', 'lmao no way', 'hi from Brazil', '!discord', 'that clutch was insane',
   'hey chat', 'F', 'lets gooo', 'who else came from TikTok?', '!socials', "sisas", "omg", "HAH"
 ];
+const TWITCH_CHEERS = ['cheer1', 'cheer100', 'cheer1000', 'cheer5000', 'cheer10000'];
 
 const KICK_LEVEL_SAMPLES = [
   'https://ext.cdn.kick.com/chat/badges/21_45650ac2-eab5-4ec8-a295-a939b4ef9f0f.png',
@@ -35,8 +37,14 @@ function randomEmote(): string {
 function tick() {
   const [platform, name, preset] = pick(USERS);
   let text = isBot(name) ? 'Follow us on all socials → link in the description' : pick(LINES);
-  if (!text.startsWith('!') && Math.random() < 0.6) text += ' ' + randomEmote();
-  if (Math.random() < 0.25) text = randomEmote() + ' ' + randomEmote();
+  let hasBits = false;
+  if (platform === 'twitch' && !isBot(name) && !text.startsWith('!') && Math.random() < 0.25) {
+    text = `${pick(TWITCH_CHEERS)} ${text}`;
+    hasBits = true;
+  } else {
+    if (!text.startsWith('!') && Math.random() < 0.6) text += ' ' + randomEmote();
+    if (Math.random() < 0.25) text = randomEmote() + ' ' + randomEmote();
+  }
 
   const r = Math.random();
   const badges: Badge[] = [];
@@ -60,7 +68,9 @@ function tick() {
     color = r < 0.12 ? YT_COLORS.moderator : r < 0.25 ? YT_COLORS.member : YT_COLORS.normal;
   }
 
-  addMessage({ platform, name, login: name, color, badges, owner, raw: text, parts: [{ t: 'text', v: text.trim() }] });
+  const rawParts: Part[] = [{ t: 'text', v: text.trim() }];
+  const parts = hasBits ? parseTwitchCheers(rawParts) : rawParts;
+  addMessage({ platform, name, login: name, color, badges, owner, raw: text, parts });
 }
 
 let rate = 0.6;
